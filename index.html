@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>STAR JUMP</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{width:100%;height:100%;overflow:hidden;background:#0a1020;touch-action:none}
+#gc{display:block;position:fixed;inset:0;width:100%;height:100%}
+body{font-family:'Georgia',serif}
+#ui{position:fixed;inset:0;pointer-events:none;z-index:10}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:all}
+.scr.off{display:none!important}
+#sl{background:linear-gradient(180deg,#0a1020,#182030)}
+.ltitle{font-size:clamp(32px,7vw,64px);font-weight:400;color:#c8a96e;letter-spacing:.3em;text-transform:uppercase;margin-bottom:44px;text-shadow:0 2px 18px rgba(200,169,110,.4)}
+.lbwrap{width:min(340px,68%);height:4px;background:rgba(255,255,255,.1);border-radius:2px;margin-bottom:14px}
+.lbfill{height:100%;width:0;background:linear-gradient(90deg,#4a7fa5,#c8a96e);border-radius:2px;transition:width .1s}
+.lmsg{font-size:11px;letter-spacing:.25em;color:rgba(200,169,110,.45);text-transform:uppercase}
+#sm{background:transparent}
+.mtitle{font-size:clamp(38px,8vw,80px);font-weight:400;color:#fff;letter-spacing:.2em;text-transform:uppercase;text-shadow:0 4px 28px rgba(120,200,255,.55);margin-bottom:6px}
+.mtitle span{color:#ffe878;text-shadow:0 0 20px rgba(255,232,120,.7)}
+.msub{font-size:clamp(9px,1.8vw,14px);letter-spacing:.48em;color:rgba(255,255,255,.35);margin-bottom:10px;text-transform:uppercase}
+.mver{font-size:10px;letter-spacing:.3em;color:rgba(255,200,100,.4);margin-bottom:40px;text-transform:uppercase}
+.menu-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:12px}
+#sp,#so,#sset,#srec,#sshop,#sach{background:rgba(4,8,20,.94);backdrop-filter:blur(16px)}
+.ptitle{font-size:clamp(24px,5vw,48px);font-weight:400;color:#c8d8e8;letter-spacing:.22em;text-transform:uppercase;margin-bottom:20px;text-shadow:0 0 22px rgba(140,200,255,.35)}
+.pmenu{display:flex;flex-direction:column;gap:12px;align-items:center}
+.otitle{font-size:clamp(32px,7vw,64px);font-weight:400;color:#c8a96e;letter-spacing:.2em;text-transform:uppercase;margin-bottom:6px;text-shadow:0 0 28px rgba(200,169,110,.4)}
+.oscore{font-size:clamp(44px,9vw,82px);color:#fff;letter-spacing:.05em;margin-bottom:2px;text-shadow:0 4px 18px rgba(120,200,255,.3)}
+.olabel{font-size:11px;color:rgba(255,255,255,.3);letter-spacing:.4em;margin-bottom:6px;text-transform:uppercase}
+.ocoins{font-size:clamp(18px,3vw,26px);color:#ffe878;margin-bottom:28px;text-shadow:0 0 12px rgba(255,232,120,.5)}
+.btn{padding:12px 40px;font-family:'Georgia',serif;font-size:clamp(12px,2vw,16px);letter-spacing:.26em;text-transform:uppercase;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.22);color:#fff;cursor:pointer;transition:all .22s;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);min-width:200px;text-align:center;touch-action:manipulation}
+.btn:hover,.btn:active{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.45)}
+.btn.red{border-color:rgba(255,100,80,.4);color:rgba(255,160,140,.9)}
+.btn.red:hover{background:rgba(255,80,60,.1)}
+.btn.gold{border-color:rgba(255,220,80,.5);color:#ffe878}
+.btn.gold:hover{background:rgba(255,200,60,.1)}
+.btn.sm{min-width:130px;padding:10px 22px;font-size:clamp(11px,1.8vw,14px)}
+.srow{display:flex;align-items:center;gap:14px;margin-bottom:18px;width:min(360px,80vw)}
+.slabel{color:rgba(255,255,255,.55);font-size:13px;letter-spacing:.18em;text-transform:uppercase;width:110px;flex-shrink:0}
+.sslider{-webkit-appearance:none;appearance:none;flex:1;height:4px;background:rgba(255,255,255,.15);border-radius:2px;outline:none;cursor:pointer}
+.sslider::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#c8a96e;cursor:pointer;box-shadow:0 0 8px rgba(200,169,110,.6)}
+.sval{color:#c8a96e;font-size:13px;width:48px;text-align:right}
+.rec-table{width:min(340px,80vw);border-collapse:collapse;margin-bottom:28px}
+.rec-table td{padding:8px 14px;font-size:clamp(12px,2vw,15px);color:rgba(255,255,255,.75);border-bottom:1px solid rgba(255,255,255,.08)}
+.rec-table td:first-child{color:rgba(255,255,255,.35);text-align:right;width:40px}
+.rec-table td:last-child{color:#c8a96e;text-align:right}
+.rec-table tr:first-child td{color:#fff}
+.rec-table tr:first-child td:last-child{color:#ffe878}
+.shop-wrap{width:min(580px,96vw);max-height:72vh;overflow-y:auto;padding:4px 2px}
+.shop-tabs{display:flex;gap:8px;margin-bottom:14px;justify-content:center}
+.shop-tab{padding:7px 18px;font-family:'Georgia',serif;font-size:12px;letter-spacing:.2em;text-transform:uppercase;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.6);cursor:pointer;transition:all .18s}
+.shop-tab.active{background:rgba(255,220,80,.12);border-color:#ffe878;color:#ffe878}
+.shop-panel{display:none}.shop-panel.active{display:block}
+.shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:6px}
+.shop-item{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14);padding:12px 8px;text-align:center;cursor:pointer;transition:all .18s;position:relative;border-radius:2px}
+.shop-item.owned{border-color:rgba(100,255,100,.35);background:rgba(100,255,100,.05)}
+.shop-item.active{border-color:#ffe878;background:rgba(255,220,80,.08);box-shadow:0 0 12px rgba(255,220,80,.18)}
+.shop-item:hover{background:rgba(255,255,255,.12)}
+.shop-item-preview{width:48px;height:48px;margin:0 auto 8px;border-radius:50%;position:relative}
+.shop-item-name{font-size:11px;letter-spacing:.16em;color:#fff;text-transform:uppercase;margin-bottom:3px}
+.shop-item-desc{font-size:9px;color:rgba(255,255,255,.38);margin-bottom:6px;line-height:1.4}
+.shop-item-price{font-size:12px;color:#ffe878}
+.shop-item.owned .shop-item-price{color:rgba(100,255,100,.8)}
+.shop-coins{font-size:clamp(16px,3vw,22px);color:#ffe878;margin-bottom:12px;text-shadow:0 0 10px rgba(255,220,80,.4);letter-spacing:.1em}
+.color-section{margin-bottom:16px}
+.color-section-title{font-size:11px;letter-spacing:.25em;color:rgba(255,255,255,.45);text-transform:uppercase;margin-bottom:10px;text-align:center}
+.color-presets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px}
+.color-preset{width:34px;height:34px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .15s;position:relative}
+.color-preset.active{border-color:#fff;transform:scale(1.18);box-shadow:0 0 10px rgba(255,255,255,.4)}
+.color-custom-row{display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:14px}
+.color-custom-row label{font-size:11px;letter-spacing:.2em;color:rgba(255,255,255,.5);text-transform:uppercase}
+#color-picker{width:44px;height:34px;border:1px solid rgba(255,255,255,.25);background:transparent;cursor:pointer;border-radius:2px;padding:2px}
+.color-preview-ball{width:60px;height:60px;border-radius:50%;margin:0 auto 14px;box-shadow:0 0 20px rgba(0,0,0,.5)}
+#biome-hud{position:fixed;top:60px;left:50%;transform:translateX(-50%);z-index:21;font-size:11px;letter-spacing:.3em;color:rgba(255,255,255,.45);text-transform:uppercase;pointer-events:none;transition:opacity .5s}
+#biome-hud.off{opacity:0}
+#hud{position:fixed;top:0;left:0;width:100%;padding:14px 18px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:20}
+#hud.off{display:none}
+.hv{font-size:clamp(18px,4vw,30px);color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.5);letter-spacing:.07em}
+.hs{font-size:clamp(8px,1.8vw,11px);color:rgba(255,255,255,.38);letter-spacing:.22em;text-transform:uppercase;margin-top:2px}
+.hcoins{font-size:clamp(12px,2.5vw,20px);color:#ffe878;text-shadow:0 0 8px rgba(255,220,80,.5)}
+#pbtn{position:fixed;top:14px;right:18px;z-index:25;width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.65);font-size:17px;cursor:pointer;display:none;align-items:center;justify-content:center;touch-action:manipulation;pointer-events:all}
+#pbtn.show{display:flex}
+#combo-hud{position:fixed;top:80px;right:18px;z-index:21;text-align:right;pointer-events:none;transition:all .3s}
+#combo-hud.off{opacity:0;transform:translateX(20px)}
+.combo-num{font-size:clamp(22px,5vw,38px);color:#ffe878;text-shadow:0 0 16px rgba(255,220,80,.7);letter-spacing:.05em}
+.combo-label{font-size:10px;letter-spacing:.3em;color:rgba(255,220,80,.55);text-transform:uppercase}
+.ti{position:fixed;bottom:22px;width:52px;height:52px;border-radius:50%;border:1.5px solid rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,.18);font-size:14px;pointer-events:none;z-index:6;letter-spacing:.04em;text-transform:uppercase}
+#til{left:16px}#tir{right:16px}
+.ti.off{display:none}
+#tov{position:fixed;inset:0;z-index:5;pointer-events:none;touch-action:none}
+#tov.on{pointer-events:all}
+#lvl-toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:30;pointer-events:none;text-align:center;opacity:0;transition:opacity .3s}
+#lvl-toast.show{opacity:1}
+.lvl-title{font-size:clamp(28px,6vw,54px);color:#ffe878;letter-spacing:.3em;text-transform:uppercase;text-shadow:0 0 28px rgba(255,220,80,.8)}
+.lvl-sub{font-size:clamp(11px,2vw,16px);letter-spacing:.28em;color:rgba(255,255,255,.65);text-transform:uppercase;margin-top:6px}
+#boss-reward{position:fixed;top:28%;left:50%;transform:translateX(-50%);z-index:30;pointer-events:none;text-align:center;opacity:0;transition:opacity .3s}
+#boss-reward.show{opacity:1}
+.br-title{font-size:clamp(12px,2.5vw,18px);color:rgba(255,210,100,.8);letter-spacing:.24em;text-transform:uppercase;text-shadow:0 0 14px rgba(255,180,60,.6)}
+.br-coins{font-size:clamp(26px,5.5vw,48px);color:#ffe878;letter-spacing:.06em;text-shadow:0 0 28px rgba(255,220,80,1),0 0 10px rgba(255,180,0,.8),0 2px 4px rgba(0,0,0,.5)}
+#enemy-hud{position:fixed;bottom:60px;left:50%;transform:translateX(-50%);z-index:21;pointer-events:none;opacity:0}
+</style>
+</head>
+<body>
+<canvas id="gc"></canvas>
+<div id="ui">
+  <div id="sl" class="scr">
+    <div class="ltitle">Star Jump</div>
+    <div class="lbwrap"><div class="lbfill" id="lbar"></div></div>
+    <div class="lmsg" id="lmsg">Инициализация...</div>
+  </div>
+  <div id="sm" class="scr off">
+    <div class="mtitle">Star Jump <span></span></div>
+    <div class="msub">Infinite Ascent</div>
+    <div class="mver"></div>
+    <div class="pmenu">
+      <button class="btn" id="bs">▶ Начать</button>
+      <div class="menu-row">
+        <button class="btn sm gold" id="b-shop">🛒 Магазин</button>
+        <button class="btn sm" id="b-rec">🏆 Рекорды</button>
+        <button class="btn sm" id="b-ach">🏆 Достижения</button>
+        <button class="btn sm" id="b-set">⚙ Настройки</button>
+      </div>
+    </div>
+  </div>
+  <div id="sp" class="scr off">
+    <div class="ptitle">Пауза</div>
+    <div class="pmenu">
+      <button class="btn" id="bp-resume">▶ Продолжить</button>
+      <button class="btn" id="bp-restart">↺ Заново</button>
+      <button class="btn gold" id="bp-shop">🛒 Магазин</button>
+      <button class="btn" id="bp-fs">⛶ Полный экран</button>
+      <button class="btn red" id="bp-menu">← Меню</button>
+    </div>
+  </div>
+  <div id="so" class="scr off">
+    <div class="otitle">Конец игры</div>
+    <div class="olabel">Высота</div>
+    <div class="oscore" id="fh">0 m</div>
+    <div class="ocoins" id="fcoins">+0 ⭐</div>
+    <div class="pmenu">
+      <button class="btn" id="bo-restart">↺ Заново</button>
+      <button class="btn gold" id="bo-shop">🛒 Магазин</button>
+      <button class="btn gold" id="bo-revive" style="display:none">🔄 Воскресить (200 ⭐)</button>
+      <button class="btn red" id="bo-menu">← Меню</button>
+    </div>
+  </div>
+  <div id="sset" class="scr off">
+    <div class="ptitle">Настройки</div>
+    <div class="pmenu">
+      <div class="srow"><div class="slabel">Время дня</div><input type="range" class="sslider" id="sl-time" min="0" max="100" value="35"><div class="sval" id="sv-time">08:24</div></div>
+      <div class="srow"><div class="slabel">Скорость дня</div><input type="range" class="sslider" id="sl-speed" min="1" max="10" value="3"><div class="sval" id="sv-speed">×1</div></div>
+      <div class="srow">
+        <div class="slabel">Управление</div>
+        <select id="ctrl-mode" style="flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#fff;padding:6px 10px;font-family:Georgia,serif;font-size:13px;border-radius:2px;cursor:pointer;outline:none">
+          <option value="joystick">Джойстик</option>
+          <option value="tilt">Наклон экрана</option>
+          <option value="tap">Тап (лево/право)</option>
+          <option value="swipe">Свайп за пальцем</option>
+        </select>
+      </div>
+      <div class="srow">
+        <div class="slabel">Стиль музыки</div>
+        <select id="music-style" style="flex:1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);color:#fff;padding:6px 10px;font-family:Georgia,serif;font-size:13px;border-radius:2px;cursor:pointer;outline:none">
+          <option value="chiptune">Чиптюн</option>
+          <option value="ambient">Эмбиент</option>
+          <option value="electronic">Электронная</option>
+        </select>
+      </div>
+      <div class="srow"><div class="slabel">Музыка</div><input type="range" class="sslider" id="sl-music" min="0" max="100" value="70"><div class="sval" id="sv-music">70%</div></div>
+      <div class="srow"><div class="slabel">Звуки</div><input type="range" class="sslider" id="sl-sfx" min="0" max="100" value="80"><div class="sval" id="sv-sfx">80%</div></div>
+      <button class="btn red" id="b-set-back">← Назад</button>
+    </div>
+  </div>
+  <div id="srec" class="scr off">
+    <div class="ptitle">Рекорды</div>
+    <table class="rec-table" id="rec-table"></table>
+    <button class="btn red" id="b-rec-back">← Назад</button>
+  </div>
+  <div id="sach" class="scr off">
+    <div class="ptitle">Достижения (60)</div>
+    <div id="ach-list" style="width:min(420px,92vw);max-height:58vh;overflow-y:auto;padding:12px 8px;background:rgba(255,255,255,.04);border-radius:6px"></div>
+    <button class="btn red" id="b-ach-back">← Назад</button>
+  </div>
+  <div id="sshop" class="scr off">
+    <div class="ptitle">Магазин</div>
+    <div class="shop-coins" id="shop-coins">⭐ 0</div>
+    <div class="shop-tabs">
+      <div class="shop-tab active" id="tab-chars" onclick="shopTab('chars')">Персонажи</div>
+      <div class="shop-tab" id="tab-skins" onclick="shopTab('skins')">Скины</div>
+      <div class="shop-tab" id="tab-color" onclick="shopTab('color')">Цвет</div>
+    </div>
+    <div class="shop-wrap">
+      <div class="shop-panel active" id="panel-chars">
+        <div class="shop-grid" id="shop-grid-chars"></div>
+      </div>
+      <div class="shop-panel" id="panel-skins">
+        <div class="shop-grid" id="shop-grid-skins"></div>
+      </div>
+      <div class="shop-panel" id="panel-color">
+        <div class="color-preview-ball" id="color-ball"></div>
+        <div class="color-section">
+          <div class="color-section-title">Готовые цвета</div>
+          <div class="color-presets" id="color-presets"></div>
+        </div>
+        <div class="color-section">
+          <div class="color-section-title">Свой цвет</div>
+          <div class="color-custom-row">
+            <label>Выбрать</label>
+            <input type="color" id="color-picker" value="#ff3c3c">
+            <label id="color-hex-label">#ff3c3c</label>
+          </div>
+          <div style="text-align:center;font-size:10px;color:rgba(255,200,80,.55);letter-spacing:.2em;text-transform:uppercase">Настройка цвета доступна бесплатно</div>
+        </div>
+      </div>
+    </div>
+    <button class="btn red" id="b-shop-back">← Назад</button>
+  </div>
+</div>
+<div id="hud" class="off">
+  <div><div class="hv" id="hh">0 m</div><div class="hs">Высота</div></div>
+  <div style="text-align:center"><div class="hcoins" id="hcoins-hud">⭐ 0</div></div>
+  <div style="text-align:right;padding-right:58px"><div class="hv" id="hb">0 m</div><div class="hs">Рекорд</div></div>
+</div>
+<div id="biome-hud" class="off">Лес</div>
+<div id="combo-hud" class="off"><div class="combo-num" id="combo-num">x2</div><div class="combo-label">COMBO</div></div>
+<div id="boss-reward"><div class="br-title" id="br-title">Босс повержен!</div><div class="br-coins" id="br-coins">+50 ⭐</div></div>
+<div id="enemy-hud"></div>
+<button id="pbtn">⏸</button>
+<div id="lvl-toast"><div class="lvl-title" id="lvl-title">Биом!</div><div class="lvl-sub" id="lvl-sub">Добро пожаловать</div></div>
+<div class="ti off" id="til">← тяни</div>
+<div class="ti off" id="tir">тяни →</div>
+<div id="tov"></div>
+
+
+<script src="game.js"></script>
+</body>
+</html>
